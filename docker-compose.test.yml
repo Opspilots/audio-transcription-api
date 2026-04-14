@@ -1,0 +1,37 @@
+services:
+  api-test:
+    build:
+      context: ./apps/api
+      target: builder
+    environment:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@db-test:5432/agenciaops_test
+      REDIS_URL: redis://redis-test:6379
+      JWT_SECRET: test-secret-min-32-chars-long-here
+      JWT_REFRESH_SECRET: test-refresh-secret-min-32-chars-here
+    depends_on:
+      db-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+    command: sh -c "npm run db:migrate && npm run test:integration"
+
+  db-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agenciaops_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis-test:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
