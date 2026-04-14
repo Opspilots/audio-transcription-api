@@ -19,6 +19,9 @@ const envSchema = z.object({
 
   // File uploads
   UPLOAD_DIR: z.string().optional(), // defaults to <cwd>/uploads/audio
+
+  // OpenAI
+  OPENAI_API_KEY: z.string().min(1),
 });
 
 function parseEnv() {

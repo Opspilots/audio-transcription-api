@@ -6,6 +6,7 @@ import { logger } from '../../config/logger';
 import type { JwtPayload } from '../../middleware/auth';
 import type { ListAudioQuery, UpdateAudioInput } from './audio.schema';
 import { ALLOWED_AUDIO_MIME_TYPES, AUDIO_MAX_SIZE_BYTES } from './audio.schema';
+import { addTranscriptionJob } from '../../workers/transcriptionQueue';
 
 interface AudioRecording {
   id: string;
@@ -61,7 +62,7 @@ export async function uploadAudio(
   const { rows } = await pool.query<AudioRecording>(
     `INSERT INTO audio_recordings
        (project_id, uploaded_by, original_name, storage_path, mime_type, size_bytes, status)
-     VALUES ($1, $2, $3, $4, $5, $6, 'uploaded')
+     VALUES ($1, $2, $3, $4, $5, $6, 'queued')
      RETURNING *`,
     [
       projectId,
@@ -81,6 +82,8 @@ export async function uploadAudio(
     mimeType: file.mimetype,
     sizeBytes: file.size,
   });
+
+  await addTranscriptionJob(rows[0].id, file.path);
 
   return rows[0];
 }

@@ -14,6 +14,7 @@ import { projectTasksRouter, tasksRouter } from './modules/tasks/tasks.router';
 import { projectReviewsRouter, reviewsRouter } from './modules/reviews/reviews.router';
 import { notificationsRouter } from './modules/notifications/notifications.router';
 import { projectAudiosRouter, audiosRouter } from './modules/audio/audio.router';
+import { transcriptionWorker } from './workers/transcriptionWorker';
 
 initSentry();
 
@@ -66,8 +67,11 @@ const server = app.listen(env.PORT, () => {
 // Graceful shutdown
 process.on('SIGTERM', () => {
   logger.info('SIGTERM received, shutting down gracefully');
-  server.close(() => {
-    logger.info('Server closed');
+  Promise.all([
+    new Promise<void>((resolve) => server.close(() => resolve())),
+    transcriptionWorker.close(),
+  ]).then(() => {
+    logger.info('Server and workers closed');
     process.exit(0);
   });
 });
