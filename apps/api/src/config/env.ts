@@ -16,6 +16,9 @@ const envSchema = z.object({
 
   SENTRY_DSN: z.string().url().optional(),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+
+  // File uploads
+  UPLOAD_DIR: z.string().optional(), // defaults to <cwd>/uploads/audio
 });
 
 function parseEnv() {

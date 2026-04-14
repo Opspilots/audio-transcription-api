@@ -13,6 +13,7 @@ import { projectsRouter } from './modules/projects/projects.router';
 import { projectTasksRouter, tasksRouter } from './modules/tasks/tasks.router';
 import { projectReviewsRouter, reviewsRouter } from './modules/reviews/reviews.router';
 import { notificationsRouter } from './modules/notifications/notifications.router';
+import { projectAudiosRouter, audiosRouter } from './modules/audio/audio.router';
 
 initSentry();
 
@@ -25,7 +26,7 @@ app.use(cors({
   credentials: true,
 }));
 
-// Body parsing
+// Body parsing — keep JSON limit low; multipart audio is handled by multer per-route
 app.use(express.json({ limit: '1mb' }));
 
 // Global rate limiting
@@ -50,6 +51,8 @@ v1.use('/projects/:projectId/reviews', projectReviewsRouter);
 v1.use('/tasks', tasksRouter);
 v1.use('/reviews', reviewsRouter);
 v1.use('/notifications', notificationsRouter);
+v1.use('/projects/:projectId/audios', projectAudiosRouter);
+v1.use('/audios', audiosRouter);
 
 app.use('/v1', v1);
 
